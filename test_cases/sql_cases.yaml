@@ -1,0 +1,47 @@
+cases:
+  - id: sql_001
+    description: Monthly revenue query
+    agent: sql
+    input: "What was our total revenue by month for Q1 2024?"
+    assertions:
+      sql_clauses: [SELECT, FROM]
+      latency_threshold_ms: 8000
+      tools_called:
+        - {agent: SQLAgent, step: execute_query}
+      step_sequence:
+        agent: SQLAgent
+        steps: [execute_query]
+    judge:
+      criteria:
+        correctness: "The SQL correctly targets revenue data grouped by month, and the response reports monthly figures"
+        relevance: "The answer directly addresses the question about monthly revenue in Q1 2024"
+        completeness: "Results cover all three months of Q1 with specific revenue figures"
+
+  - id: sql_002
+    description: North vs South regional comparison
+    agent: sql
+    input: "Compare sales performance between the North and South regions"
+    assertions:
+      sql_clauses: [SELECT, FROM]
+      latency_threshold_ms: 8000
+      tools_called:
+        - {agent: SQLAgent, step: execute_query}
+    judge:
+      criteria:
+        correctness: "The SQL retrieves data for both regions and the response enables a valid comparison"
+        relevance: "The output makes a clear, side-by-side or equivalent comparison between North and South"
+        completeness: "Both regions are represented with comparable metrics (revenue, units, or similar)"
+
+  - id: sql_003
+    description: High churn risk customers with LTV
+    agent: sql
+    input: "List all customers with high churn risk and their lifetime value"
+    assertions:
+      sql_clauses: [SELECT, FROM, WHERE]
+      latency_threshold_ms: 8000
+      tools_called:
+        - {agent: SQLAgent, step: execute_query}
+    judge:
+      criteria:
+        correctness: "The SQL filters for high churn risk customers and includes lifetime value in the output"
+        relevance: "The response identifies at-risk customers and surfaces their financial value to the business"

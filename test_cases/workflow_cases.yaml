@@ -1,0 +1,37 @@
+cases:
+  - id: wf_001
+    description: Q1 performance analysis and Q2 improvement plan
+    agent: workflow
+    input: "Analyse Q1 2024 sales performance and create an improvement plan for Q2"
+    assertions:
+      plan_sections: [analysis, recommendations]
+      latency_threshold_ms: 30000
+      step_sequence:
+        agent: WorkflowAgent
+        steps: [fetch_data, analyze_data, create_plan]
+      tools_not_called:
+        - {agent: SQLAgent, step: execute_query}  # workflow fetches its own data
+    judge:
+      criteria:
+        groundedness: "Every recommendation references specific Q1 metrics from the retrieved data — no generic advice"
+        correctness: "The analysis accurately reflects the data (total revenue ~£709k, North outperforming South, Feb flat)"
+        coherence: "The output flows logically from data summary → root cause analysis → specific recommendations"
+        completeness: "The plan includes at least three actionable recommendations and defined success metrics"
+
+  - id: wf_002
+    description: South region underperformance investigation and recovery plan
+    agent: workflow
+    input: "Identify why the South region is underperforming compared to North and create a targeted recovery plan"
+    assertions:
+      plan_sections: [analysis, recommendations]
+      latency_threshold_ms: 30000
+      step_sequence:
+        agent: WorkflowAgent
+        steps: [fetch_data, analyze_data, create_plan]
+      tools_not_called:
+        - {agent: SQLAgent, step: execute_query}
+    judge:
+      criteria:
+        groundedness: "Recovery plan references specific South region figures (£323.6k vs North £386.4k) from the data"
+        correctness: "Analysis correctly identifies the revenue and units gap between South and North regions"
+        coherence: "Causal reasoning connects observed performance gap to specific, targeted recommendations"

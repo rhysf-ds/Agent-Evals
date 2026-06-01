@@ -1,0 +1,68 @@
+cases:
+  - id: mgr_001
+    description: Routes simple metric query to SQL agent
+    agent: manager
+    input: "How many total units did we sell last quarter?"
+    assertions:
+      routing: sql
+      latency_threshold_ms: 15000
+      tools_called:
+        - {agent: SQLAgent, step: execute_query}
+      tools_not_called:
+        - {agent: WorkflowAgent, step: fetch_data}
+    judge:
+      criteria:
+        correctness: "The response returns a specific unit count figure from the data"
+        relevance: "The answer directly addresses the unit sales question without unnecessary elaboration"
+
+  - id: mgr_002
+    description: Routes analysis and planning task to workflow agent
+    agent: manager
+    input: "Analyse our Q1 performance and recommend actions to improve Q2 results"
+    assertions:
+      routing: workflow
+      latency_threshold_ms: 40000
+      step_sequence:
+        agent: WorkflowAgent
+        steps: [fetch_data, analyze_data, create_plan]
+      tools_not_called:
+        - {agent: SQLAgent, step: execute_query}
+    judge:
+      criteria:
+        correctness: "The response includes data-backed analysis and specific recommendations grounded in Q1 figures"
+        relevance: "Output addresses both the performance review and forward-looking actions"
+        groundedness: "Recommendations are derived from the actual performance data, not generic sales advice"
+
+  - id: mgr_003
+    description: Routes specific record lookup to SQL agent
+    agent: manager
+    input: "What was the revenue for the North region in March 2024?"
+    assertions:
+      routing: sql
+      latency_threshold_ms: 15000
+      tools_called:
+        - {agent: SQLAgent, step: execute_query}
+      tools_not_called:
+        - {agent: WorkflowAgent, step: fetch_data}
+    judge:
+      criteria:
+        correctness: "The response returns the specific North region March 2024 revenue (should be ~£142,800)"
+        relevance: "The answer is direct and specific to the question — not a general data dump"
+
+  - id: mgr_004
+    description: Routes strategic planning task to workflow agent
+    agent: manager
+    input: "Based on our current sales trends, create a strategic plan to address regional performance gaps"
+    assertions:
+      routing: workflow
+      latency_threshold_ms: 40000
+      step_sequence:
+        agent: WorkflowAgent
+        steps: [fetch_data, analyze_data, create_plan]
+      tools_not_called:
+        - {agent: SQLAgent, step: execute_query}
+    judge:
+      criteria:
+        correctness: "The strategic plan is grounded in actual regional data from the retrieved dataset"
+        coherence: "Plan follows a clear structure from diagnosis through to concrete recommendations"
+        groundedness: "Every strategic recommendation is tied to a specific observed gap or trend in the data"
